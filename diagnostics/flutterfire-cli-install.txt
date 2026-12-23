@@ -1,0 +1,6 @@
+Package flutterfire_cli is currently active at version 1.5.0.
+Downloading packages...
+The package flutterfire_cli is already activated at newest available version.
+To recompile executables, first run `dart pub global deactivate flutterfire_cli`.
+Installed executable flutterfire.
+Activated flutterfire_cli 1.5.0.

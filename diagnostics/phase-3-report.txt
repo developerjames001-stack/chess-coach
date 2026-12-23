@@ -1,0 +1,493 @@
+]633;E;echo "======================================";b592ca0c-1e1d-40a5-a474-cc3477217d4e]633;C======================================
+CHESS COACH - PHASE 3 INITIAL REPORT
+======================================
+
+=== FLUTTER VERSION ===
+Flutter 3.50.3 • channel stable • https://github.com/flutter/flutter.git
+Framework • revision 493b58a7f9 (13 days ago) • 2026-12-10 11:52:49 -0800
+Engine • hash c2f14115add05f48beb96e5b5fbd13086b6e8dd7 (revision 9512202666) (13 days ago) • 2026-12-10 00:27:21.000Z
+Tools • Dart 3.14.3 • DevTools 2.61.0
+
+=== GIT STATUS ===
+ M android/app/build.gradle.kts
+ M android/settings.gradle.kts
+ M lib/main.dart
+ M pubspec.lock
+ M pubspec.yaml
+ D test/widget_test.dart
+?? android/app/google-services.json
+?? diagnostics/firebase-cli-install.txt
+?? diagnostics/firebase-packages.txt
+?? diagnostics/firebase-projects.txt
+?? diagnostics/firebase-version.txt
+?? diagnostics/flutterfire-cli-install.txt
+?? diagnostics/flutterfire-version.txt
+?? diagnostics/network-check.txt
+?? diagnostics/phase-2-report.txt
+?? diagnostics/phase-3-report.txt
+?? diagnostics/server-start.txt
+?? diagnostics/versions.txt
+?? firebase.json
+?? firestore.rules
+?? lib/firebase_options.dart
+?? lib/models/
+?? lib/repositories/
+?? lib/services/
+?? test/models/
+
+=== LIBRARY FILES ===
+lib/firebase_options.dart
+lib/main.dart
+lib/models/learning_progress.dart
+lib/models/user_profile.dart
+lib/repositories/progress_repository.dart
+lib/services/auth_service.dart
+
+=== TEST FILES ===
+test/models/learning_progress_test.dart
+
+=== PUBSPEC DEPENDENCIES ===
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.14.0
+
+  # The following adds the Cupertino Icons font to your application.
+  # Use with the CupertinoIcons class for iOS style icons.
+  cupertino_icons: ^1.0.8
+  firebase_core: ^5.3.0
+  firebase_auth: ^7.2.0
+  cloud_firestore: ^7.3.0
+  google_sign_in: ^7.2.0
+  shared_preferences: ^2.5.6
+
+dev_dependencies:
+
+=== MAIN.DART ===
+import 'package:material_ui/material_ui.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+
+import 'firebase_options.dart';
+import 'services/auth_service.dart';
+import 'repositories/progress_repository.dart';
+import 'models/learning_progress.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+
+  runApp(const ChessCoachApp());
+}
+
+class ChessCoachApp extends StatelessWidget {
+  const ChessCoachApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Chess Coach',
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        useMaterial3: true,
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: const Color(0xFF176B50),
+          brightness: Brightness.light,
+        ),
+      ),
+      home: const ChessHomePage(),
+    );
+  }
+}
+
+class ChessHomePage extends StatefulWidget {
+  const ChessHomePage({super.key});
+
+  @override
+  State<ChessHomePage> createState() => _ChessHomePageState();
+}
+
+class _ChessHomePageState extends State<ChessHomePage> {
+  final _auth = AuthService.instance;
+  final _progressRepository = ProgressRepository();
+
+  bool _busy = false;
+  String? _error;
+
+  final List<String> levels = const [
+    'Beginner',
+    'Intermediate',
+    'Advanced',
+    'Master',
+  ];
+
+  Future<void> _signIn() async {
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+
+    try {
+      await _auth.signInWithGoogle();
+    } catch (e) {
+      if (mounted) {
+        setState(() => _error = e.toString());
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _signOut() async {
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+
+    try {
+      await _auth.signOut();
+    } catch (e) {
+      if (mounted) {
+        setState(() => _error = e.toString());
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Widget _accountSection(User? user) {
+    if (user == null) {
+      return Card(
+        child: ListTile(
+          leading: const Icon(Icons.account_circle_outlined),
+          title: const Text('Save your learning progress'),
+          subtitle: const Text('Sign in with Google'),
+          trailing: _busy
+              ? const CircularProgressIndicator()
+              : const Icon(Icons.login),
+          onTap: _busy ? null : _signIn,
+        ),
+      );
+    }
+
+    return Card(
+      child: ListTile(
+        leading: CircleAvatar(
+          backgroundImage: user.photoURL == null
+              ? null
+              : NetworkImage(user.photoURL!),
+          child: user.photoURL == null ? const Icon(Icons.person) : null,
+        ),
+        title: Text(user.displayName ?? 'Chess Coach learner'),
+        subtitle: Text(user.email ?? 'Signed in'),
+        trailing: IconButton(
+          tooltip: 'Sign out',
+          onPressed: _busy ? null : _signOut,
+          icon: const Icon(Icons.logout),
+        ),
+      ),
+    );
+  }
+
+  Widget _progressSection(User? user) {
+    if (user == null) {
+      return const Text('Sign in to sync your lessons across devices.');
+    }
+
+    return FutureBuilder<LearningProgress>(
+      future: _progressRepository.load(user.uid),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const LinearProgressIndicator();
+        }
+
+        final progress = snapshot.data ?? const LearningProgress();
+
+        return Text(
+          '${progress.completedLessonIds.length} lessons completed · '
+          '${progress.unlockedLessonIds.length} lessons unlocked',
+        );
+      },
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return StreamBuilder<User?>(
+      stream: _auth.authStateChanges,
+      builder: (context, snapshot) {
+        final user = snapshot.data;
+
+        return Scaffold(
+          appBar: AppBar(
+            title: const Text(
+              '♟ Chess Coach',
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
+          ),
+          body: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 700),
+              child: ListView(
+                padding: const EdgeInsets.all(20),
+                children: [
+                  const SizedBox(height: 20),
+                  const Text(
+                    'Master the Game.',
+                    style: TextStyle(fontSize: 32, fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 8),
+                  const Text(
+                    'Learn chess step by step, from your first move '
+                    'to advanced strategies.',
+                    style: TextStyle(fontSize: 16),
+                  ),
+                  const SizedBox(height: 24),
+                  _accountSection(user),
+                  if (_error != null) ...[
+                    const SizedBox(height: 8),
+                    Text(_error!, style: const TextStyle(color: Colors.red)),
+                  ],
+                  const SizedBox(height: 16),
+                  const Text(
+                    'Your Progress',
+                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 8),
+                  _progressSection(user),
+                  const SizedBox(height: 30),
+                  Container(
+                    padding: const EdgeInsets.all(24),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF176B50),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: const Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(Icons.school, color: Colors.white, size: 42),
+                        SizedBox(height: 16),
+                        Text(
+                          'Your Chess Journey Starts Here',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 22,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        SizedBox(height: 8),
+                        Text(
+                          'Unlock lessons, practice moves, '
+                          'and become a stronger chess player.',
+                          style: TextStyle(color: Colors.white),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 30),
+                  const Text(
+                    'Learning Levels',
+                    style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 12),
+                  ...levels.map(
+                    (level) => Card(
+                      child: ListTile(
+                        leading: const Icon(Icons.lock_outline),
+                        title: Text(
+                          level,
+                          style: const TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                        subtitle: const Text('Lessons coming soon'),
+                        trailing: const Icon(Icons.arrow_forward_ios),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  const Text(
+                    'Explore Modules',
+                    style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 12),
+                  const Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      Chip(label: Text('Openings')),
+                      Chip(label: Text('Strategies')),
+                      Chip(label: Text('Traps')),
+                      Chip(label: Text('Tactics')),
+                      Chip(label: Text('Endgames')),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+
+=== EXISTING MODELS AND REPOSITORIES ===
+
+----- lib/models/learning_progress.dart -----
+class LearningProgress {
+  final Set<String> unlockedLessonIds;
+  final Set<String> completedLessonIds;
+
+  const LearningProgress({
+    this.unlockedLessonIds = const {},
+    this.completedLessonIds = const {},
+  });
+
+  LearningProgress merge(LearningProgress other) {
+    return LearningProgress(
+      unlockedLessonIds: {
+        ...unlockedLessonIds,
+        ...completedLessonIds,
+        ...other.unlockedLessonIds,
+        ...other.completedLessonIds,
+      },
+      completedLessonIds: {...completedLessonIds, ...other.completedLessonIds},
+    );
+  }
+
+  Map<String, dynamic> toMap() => {
+    'unlockedLessonIds': unlockedLessonIds.toList(),
+    'completedLessonIds': completedLessonIds.toList(),
+  };
+
+  factory LearningProgress.fromMap(Map<String, dynamic>? map) {
+    if (map == null) return const LearningProgress();
+
+    return LearningProgress(
+      unlockedLessonIds: Set<String>.from(map['unlockedLessonIds'] ?? const []),
+      completedLessonIds: Set<String>.from(
+        map['completedLessonIds'] ?? const [],
+      ),
+    );
+  }
+}
+
+----- lib/models/user_profile.dart -----
+class UserProfile {
+  final String uid;
+  final String? email;
+  final String? displayName;
+  final String? photoUrl;
+
+  const UserProfile({
+    required this.uid,
+    this.email,
+    this.displayName,
+    this.photoUrl,
+  });
+
+  Map<String, dynamic> toMap() => {
+    'uid': uid,
+    'email': email,
+    'displayName': displayName,
+    'photoUrl': photoUrl,
+  };
+
+  factory UserProfile.fromMap(Map<String, dynamic> map) {
+    return UserProfile(
+      uid: map['uid'] as String,
+      email: map['email'] as String?,
+      displayName: map['displayName'] as String?,
+      photoUrl: map['photoUrl'] as String?,
+    );
+  }
+}
+
+----- lib/repositories/progress_repository.dart -----
+import 'dart:convert';
+
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../models/learning_progress.dart';
+
+class ProgressRepository {
+  final FirebaseFirestore _db = FirebaseFirestore.instance;
+
+  String _localKey(String uid) => 'learning_progress_$uid';
+
+  DocumentReference<Map<String, dynamic>> _cloudDocument(String uid) {
+    return _db
+        .collection('users')
+        .doc(uid)
+        .collection('progress')
+        .doc('learning');
+  }
+
+  Future<LearningProgress> load(String uid) async {
+    final preferences = await SharedPreferences.getInstance();
+
+    LearningProgress local = const LearningProgress();
+    final saved = preferences.getString(_localKey(uid));
+
+    if (saved != null) {
+      try {
+        local = LearningProgress.fromMap(
+          jsonDecode(saved) as Map<String, dynamic>,
+        );
+      } catch (_) {
+        local = const LearningProgress();
+      }
+    }
+
+    try {
+      final snapshot = await _cloudDocument(uid).get();
+      final cloud = LearningProgress.fromMap(snapshot.data());
+
+      final merged = local.merge(cloud);
+
+      await preferences.setString(_localKey(uid), jsonEncode(merged.toMap()));
+
+      await _cloudDocument(uid).set({
+        ...merged.toMap(),
+        'updatedAt': FieldValue.serverTimestamp(),
+      }, SetOptions(merge: true));
+
+      return merged;
+    } catch (_) {
+      // Continue with locally cached progress when offline.
+      return local;
+    }
+  }
+
+  Future<void> save(String uid, LearningProgress progress) async {
+    final preferences = await SharedPreferences.getInstance();
+
+    await preferences.setString(_localKey(uid), jsonEncode(progress.toMap()));
+
+    await _cloudDocument(uid).set({
+      ...progress.toMap(),
+      'updatedAt': FieldValue.serverTimestamp(),
+    }, SetOptions(merge: true));
+  }
+
+  Future<void> unlockLesson(String uid, String lessonId) async {
+    final current = await load(uid);
+
+    final updated = LearningProgress(
+      unlockedLessonIds: {...current.unlockedLessonIds, lessonId},
+      completedLessonIds: current.completedLessonIds,
+    );
+
+    await save(uid, updated);
+  }
+
+  Future<void> completeLesson(String uid, String lessonId) async {
+    final current = await load(uid);
+
+    final updated = LearningProgress(
+      unlockedLessonIds: {...current.unlockedLessonIds, lessonId},
+      completedLessonIds: {...current.completedLessonIds, lessonId},
+    );
+
+    await save(uid, updated);
+  }
+}
+
+======================================
+END OF PHASE 3 INITIAL REPORT
+======================================

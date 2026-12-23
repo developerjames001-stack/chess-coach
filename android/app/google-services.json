@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "832853947266",
+    "project_id": "chess-coach-app-2026",
+    "storage_bucket": "chess-coach-app-2026.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:832853947266:android:25acf060d2ff50b5fa159b",
+        "android_client_info": {
+          "package_name": "com.chesscoach.chess_coach"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "832853947266-g91cl6vp99fneermi85bdvn0fo5pavll.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCuwUbsZjDu6rTOp2AZXEzVsjuh9F3CgUQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "832853947266-g91cl6vp99fneermi85bdvn0fo5pavll.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

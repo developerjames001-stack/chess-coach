@@ -1,0 +1,6 @@
+]633;E;echo "Firebase CLI:";726f4ed0-88c2-445d-8c9e-2a576d5fed7a]633;CFirebase CLI:
+16.0.0
+Node.js:
+v24.22.2
+npm:
+11.19.1

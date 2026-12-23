@@ -1,0 +1,27 @@
+Resolving dependencies...
+Downloading packages...
+  cupertino_icons 1.0.9 (2.0.0 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  path_provider_linux 2.2.2 (2.2.3 available)
+  path_provider_windows 2.3.0 (2.3.1 available)
+  test_api 0.7.14 (0.7.16 available)
+  vector_math 2.4.3 (2.4.4 available)
+Got dependencies!
+6 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+Launching lib/main.dart on Web Server in debug mode...
+Waiting for connection from debug service on Web Server...         31.2s
+lib/main.dart is being served at http://0.0.0.0:8080
+The web-server device requires the Dart Debug Chrome extension for debugging. Consider using the Chrome or Edge devices for an improved development workflow.
+
+Flutter run key commands.
+r Hot reload. 🔥🔥🔥
+R Hot restart.
+h List all available interactive commands.
+d Detach (terminate "flutter run" but leave application running).
+c Clear the screen
+q Quit (terminate the application on the device).
+
+Debug service listening on ws://127.0.0.1:33909/k-SLhhT_9TI=/ws
+A Dart VM Service on Web Server is available at: http://127.0.0.1:33909/k-SLhhT_9TI=
+The Flutter DevTools debugger and profiler on Web Server is available at: http://127.0.0.1:33909/k-SLhhT_9TI=/devtools/?uri=ws://127.0.0.1:33909/k-SLhhT_9TI=/ws

@@ -1,0 +1,49 @@
+=== Firebase auth service ===
+HTTP/2 400 
+content-security-policy-report-only: object-src 'none'; script-src 'nonce-AeKKzIU+GV2MZ0TN1TDvlcb5y/o=' 'report-sample' 'unsafe-inline'; base-uri 'none'; report-uri https://csp.withgoogle.com/csp/gae4g-helloworld/1_0; report-to safehttp-report
+content-type: application/json
+cross-origin-opener-policy-report-only: same-origin; report-to="safehttp-report"
+report-to: {"endpoints":[{"url":"https://csp.withgoogle.com/csp/report-to/gae4g-firebase-cli-authproxy"}],"group":"safehttp-report","max_age":2592000}
+vary: sec-fetch-site, sec-fetch-mode, sec-fetch-dest
+x-cloud-trace-context: 0c61fa87cd886a1193197a0f92de7739
+content-length: 77
+date: Thu, 17 Dec 2026 16:41:41 GMT
+server: Google Frontend
+
+
+=== Google accounts ===
+HTTP/2 302 
+content-type: text/html; charset=UTF-8
+strict-transport-security: max-age=31536000; includeSubDomains
+set-cookie: __Host-GAPS=1:ErxA4lv3pB4hSjqlwcvHkS9TAUdMAw:8-cvU6YfMWjpWIfC;Path=/;Expires=Sat, 16-Dec-2028 16:41:41 GMT;Secure;HttpOnly;Priority=HIGH
+x-frame-options: DENY
+content-security-policy: script-src 'nonce-0wsqeUlilwTyaolYhNIjow' 'unsafe-inline' 'unsafe-eval';object-src 'none';base-uri 'self';report-uri /cspreport
+location: https://accounts.google.com/ServiceLogin?passive=1209600&continue=https%3A%2F%2Faccounts.google.com%2F&followup=https%3A%2F%2Faccounts.google.com%2F
+content-length: 365
+date: Thu, 17 Dec 2026 16:41:41 GMT
+expires: Thu, 17 Dec 2026 16:41:41 GMT
+cache-control: private, max-age=0
+x-content-type-options: nosniff
+x-xss-protection: 1; mode=block
+server: GSE
+alt-svc: h3=":443"; ma=2592000,h3-29=":443"; ma=2592000
+
+
+=== Firebase website ===
+HTTP/2 200 
+last-modified: Wed, 18 Nov 2026 19:48:13 GMT
+vary: Accept, Cookie
+content-type: text/html; charset=utf-8
+content-security-policy: base-uri 'self'; object-src 'none'; script-src 'strict-dynamic' 'unsafe-inline' https: http: 'nonce-/Gg7hoyRMaJP/E/UWWh+9U1+IRl2Pa' 'unsafe-eval'; frame-ancestors 'self' https://developers.google.com/_d/analytics-iframe; report-uri https://csp.withgoogle.com/csp/devsite/v2
+strict-transport-security: max-age=63072000; includeSubdomains; preload
+x-xss-protection: 0
+x-content-type-options: nosniff
+cache-control: no-cache, must-revalidate
+expires: 0
+pragma: no-cache
+x-cloud-trace-context: 37f1f37669f56ef5f50ac6c20342b37c
+content-length: 532877
+date: Thu, 17 Dec 2026 16:41:42 GMT
+server: Google Frontend
+alt-svc: h3=":443"; ma=2592000,h3-29=":443"; ma=2592000
+
